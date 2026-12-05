@@ -1,0 +1,153 @@
+<?php
+
+use Drupal\Core\Form\FormStateInterface;
+
+const LOSTSPAM_API_BASE = 'https://lostspam.com/api/v1';
+
+function lostspam_form_alter(&$form, FormStateInterface $form_state, $form_id)
+{
+    $route = \Drupal::routeMatch()->getRouteName();
+    if (strpos((string)$route, 'lostspam.') === 0 || \Drupal::service('router.admin_context')->isAdminRoute()) {
+        return;
+    }
+    $config = \Drupal::config('lostspam.settings');
+    if (!$config->get('connected')) {
+        return;
+    }
+    $form['#validate'][] = 'lostspam_validate_submission';
+    $form['#lostspam_form_id'] = substr((string)$form_id, 0, 128);
+}
+
+function lostspam_validate_submission(array &$form, FormStateInterface $form_state)
+{
+    $config = \Drupal::config('lostspam.settings');
+    $fields = lostspam_clean_fields((array)$form_state->getValues());
+    if (!$fields) {
+        return;
+    }
+    try {
+        $decision = lostspam_api_request('POST', '/form/check', [
+            'request_id' => \Drupal::service('uuid')->generate(),
+            'domain' => (string)\Drupal::request()->getHost(),
+            'form_id' => (string)($form['#lostspam_form_id'] ?? $form['#form_id'] ?? 'drupal_form'),
+            'fields' => $fields,
+            'sender_email' => lostspam_find_field($fields, '/mail/i'),
+            'sender_name' => lostspam_find_field($fields, '/name/i'),
+            'sender_phone' => lostspam_find_field($fields, '/phone|tel/i'),
+            'subject' => lostspam_find_field($fields, '/subject/i'),
+            'message' => lostspam_find_field($fields, '/message|comment|body|description/i'),
+            'source' => strpos((string)($form['#form_id'] ?? ''), 'webform') !== false ? 'drupal-webform' : 'drupal',
+            'ip_address' => (string)\Drupal::request()->getClientIp(),
+            'user_agent' => (string)\Drupal::request()->headers->get('User-Agent', ''),
+            'origin' => (string)\Drupal::request()->headers->get('Origin', ''),
+            'referer' => (string)\Drupal::request()->headers->get('Referer', ''),
+        ]);
+    } catch (Throwable $error) {
+        if ($config->get('api_failure') === 'error') {
+            $form_state->setErrorByName('', (string)$config->get('site_error_message'));
+        }
+        return;
+    }
+    $status = (string)($decision['status'] ?? 'allow');
+    if (!in_array($status, ['review', 'block'], true)) {
+        return;
+    }
+    \Drupal::service('tempstore.private')->get('lostspam')->set('decision', ['status' => $status, 'time' => time()]);
+    if ($config->get($status . '_action') === 'delete') {
+        $message = $config->get('show_spam_error') ? $config->get('spam_message') : t('The form could not be submitted.');
+        $form_state->setErrorByName('', (string)$message);
+    }
+}
+
+function lostspam_mail_alter(&$message)
+{
+    $store = \Drupal::service('tempstore.private')->get('lostspam');
+    $decision = (array)$store->get('decision');
+    if (empty($decision['status']) || time() - (int)($decision['time'] ?? 0) > 30) {
+        return;
+    }
+    $config = \Drupal::config('lostspam.settings');
+    $status = (string)$decision['status'];
+    if ($config->get($status . '_action') === 'subject') {
+        $message['subject'] = trim((string)$config->get($status . '_prefix') . ' ' . (string)($message['subject'] ?? ''));
+    }
+    $store->delete('decision');
+}
+
+function lostspam_api_request($method, $path, array $body = null)
+{
+    $config = \Drupal::config('lostspam.settings');
+    try {
+        return lostspam_raw_request($method, $path, $body, (string)$config->get('access_token'));
+    } catch (RuntimeException $error) {
+        if ((int)$error->getCode() !== 401 || !$config->get('refresh_token')) {
+            throw $error;
+        }
+        $refresh = lostspam_raw_request('POST', '/auth/refresh', ['refresh_token' => (string)$config->get('refresh_token')]);
+        lostspam_store_tokens((array)($refresh['tokens'] ?? []));
+        return lostspam_raw_request($method, $path, $body, (string)\Drupal::config('lostspam.settings')->get('access_token'));
+    }
+}
+
+function lostspam_raw_request($method, $path, array $body = null, $token = '')
+{
+    $options = ['timeout' => 8, 'http_errors' => false, 'headers' => ['Accept' => 'application/json']];
+    if ($token !== '') {
+        $options['headers']['Authorization'] = 'Bearer ' . $token;
+    }
+    if ($body !== null) {
+        $options['json'] = $body;
+    }
+    $response = \Drupal::httpClient()->request($method, LOSTSPAM_API_BASE . $path, $options);
+    $status = (int)$response->getStatusCode();
+    $data = json_decode((string)$response->getBody(), true);
+    if ($status < 200 || $status >= 300) {
+        throw new RuntimeException((string)($data['message'] ?? $data['error'] ?? ('HTTP ' . $status)), $status);
+    }
+    return is_array($data) ? $data : [];
+}
+
+function lostspam_store_tokens(array $tokens)
+{
+    \Drupal::configFactory()->getEditable('lostspam.settings')
+        ->set('access_token', (string)($tokens['accessToken'] ?? ''))
+        ->set('refresh_token', (string)($tokens['refreshToken'] ?? ''))
+        ->set('connected', !empty($tokens['accessToken']))
+        ->set('api_key', '')
+        ->save();
+}
+
+function lostspam_clean_fields(array $fields)
+{
+    $clean = [];
+    foreach ($fields as $key => $value) {
+        $name = preg_replace('/[^a-z0-9_.-]/i', '_', (string)$key);
+        if ($name === '' || preg_match('/pass|token|nonce|secret|captcha|csrf|credit|card|form_build_id|form_token/i', $name)) {
+            continue;
+        }
+        if (is_scalar($value)) {
+            $clean[$name] = mb_substr(strip_tags((string)$value), 0, 10000);
+        } elseif (is_array($value)) {
+            $values = [];
+            array_walk_recursive($value, function ($item) use (&$values) {
+                if (is_scalar($item) && count($values) < 30) {
+                    $values[] = mb_substr(strip_tags((string)$item), 0, 4000);
+                }
+            });
+            if ($values) {
+                $clean[$name] = $values;
+            }
+        }
+    }
+    return $clean;
+}
+
+function lostspam_find_field(array $fields, $pattern)
+{
+    foreach ($fields as $key => $value) {
+        if (preg_match($pattern, (string)$key) && is_scalar($value)) {
+            return (string)$value;
+        }
+    }
+    return '';
+}

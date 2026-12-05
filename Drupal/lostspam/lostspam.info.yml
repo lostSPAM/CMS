@@ -1,0 +1,7 @@
+name: LostSpam
+type: module
+description: Server-side LostSpam checks for Drupal core and Webform submissions.
+package: Spam control
+core_version_requirement: ^10 || ^11
+configure: lostspam.settings
+version: 1.0.0

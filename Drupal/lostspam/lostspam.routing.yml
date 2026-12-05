@@ -1,0 +1,7 @@
+lostspam.settings:
+  path: '/admin/config/system/lostspam'
+  defaults:
+    _form: '\Drupal\lostspam\Form\LostSpamSettingsForm'
+    _title: 'LostSpam'
+  requirements:
+    _permission: 'administer site configuration'

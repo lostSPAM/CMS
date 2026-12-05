@@ -1,0 +1,5 @@
+lostspam.settings:
+  title: 'LostSpam'
+  description: 'Configure form spam checks.'
+  route_name: lostspam.settings
+  parent: system.admin_config_system
