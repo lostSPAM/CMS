@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+  <system>
+    <tab id="lostspam" translate="label" sortOrder="900"><label>LostSpam</label></tab>
+    <section id="lostspam" translate="label" sortOrder="900" showInDefault="1" showInWebsite="1" showInStore="1">
+      <label>LostSpam</label><tab>lostspam</tab><resource>Magento_Config::config</resource>
+      <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+        <label>Settings and form integration help</label>
+        <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1"><label>Enabled</label><source_model>Magento\Config\Model\Config\Source\Yesno</source_model></field>
+        <field id="api_key" translate="label comment" type="obscure" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="0"><label>API / activation key</label><comment>Enter the key and Save Config. Saving activates the installation and tests both API and license. The endpoint is internal and is never displayed.</comment><backend_model>LostSpam\AntiSpam\Model\Config\Backend\ApiKey</backend_model></field>
+        <field id="review_action" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1"><label>REVIEW action</label><source_model>LostSpam\AntiSpam\Model\Config\Source\DecisionAction</source_model></field>
+        <field id="review_prefix" translate="label" type="text" sortOrder="31" showInDefault="1" showInWebsite="1" showInStore="1"><label>REVIEW prefix</label></field>
+        <field id="block_action" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1"><label>BLOCK action</label><source_model>LostSpam\AntiSpam\Model\Config\Source\DecisionAction</source_model></field>
+        <field id="block_prefix" translate="label" type="text" sortOrder="41" showInDefault="1" showInWebsite="1" showInStore="1"><label>BLOCK prefix</label></field>
+        <field id="show_spam_error" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1"><label>Tell visitor it was spam</label><comment>No by default; a generic response is used.</comment><source_model>Magento\Config\Model\Config\Source\Yesno</source_model></field>
+        <field id="spam_message" translate="label" type="text" sortOrder="51" showInDefault="1" showInWebsite="1" showInStore="1"><label>Spam error</label></field>
+        <field id="api_failure" translate="label" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1"><label>If API/server is unavailable</label><source_model>LostSpam\AntiSpam\Model\Config\Source\FailureAction</source_model></field>
+        <field id="site_error_message" translate="label" type="text" sortOrder="61" showInDefault="1" showInWebsite="1" showInStore="1"><label>Site service error</label></field>
+        <field id="help" translate="label comment" type="label" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1"><label>Form integration help</label><comment>Checks frontend POST actions before controllers: core Contact, customer registration, product reviews, checkout and returns; Amasty Custom Form, Mageplaza Custom Form, Blue Form Builder and ordinary custom modules. Email subjects are prefixed through Magento mail. Delete stops the controller before storage or mail. Keys and tokens never enter browser code.</comment></field>
+      </group>
+    </section>
+  </system>
+</config>
