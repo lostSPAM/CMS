@@ -1,0 +1,17 @@
+lostspam.settings:
+  type: config_object
+  label: 'LostSpam settings'
+  mapping:
+    api_key: { type: string, label: 'API key' }
+    access_token: { type: string, label: 'Access token' }
+    refresh_token: { type: string, label: 'Refresh token' }
+    device_id: { type: string, label: 'Device ID' }
+    connected: { type: boolean, label: 'Connected' }
+    review_action: { type: string, label: 'REVIEW action' }
+    block_action: { type: string, label: 'BLOCK action' }
+    review_prefix: { type: string, label: 'REVIEW prefix' }
+    block_prefix: { type: string, label: 'BLOCK prefix' }
+    show_spam_error: { type: boolean, label: 'Tell visitor' }
+    api_failure: { type: string, label: 'API failure action' }
+    spam_message: { type: string, label: 'Spam message' }
+    site_error_message: { type: string, label: 'Site error' }
