@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>System - LostSpam</name>
+    <author>LostSpam</author>
+    <version>1.0.0</version>
+    <description>Server-side LostSpam checks for Joomla forms.</description>
+    <files>
+        <filename plugin="lostspam">lostspam.php</filename>
+        <folder>fields</folder>
+        <folder>media</folder>
+    </files>
+    <config>
+        <fields name="params" addfieldpath="/plugins/system/lostspam/fields">
+            <fieldset name="basic" label="LostSpam">
+                <field name="api_key" type="password" label="API / activation key" description="Save the plugin, then use Test API and license. The endpoint is internal." filter="raw" />
+                <field name="api_test" type="testapi" label="Connection" />
+                <field name="review_action" type="list" default="subject" label="REVIEW action"><option value="subject">Add [REVIEW] to subject</option><option value="delete">Delete / stop submission</option></field>
+                <field name="block_action" type="list" default="subject" label="BLOCK action"><option value="subject">Add [SPAM] to subject</option><option value="delete">Delete / stop submission</option></field>
+                <field name="review_prefix" type="text" default="[REVIEW]" label="REVIEW prefix" />
+                <field name="block_prefix" type="text" default="[SPAM]" label="BLOCK prefix" />
+                <field name="show_spam_error" type="radio" default="0" label="Tell visitor it was spam" layout="joomla.form.field.radio.switcher"><option value="0">No</option><option value="1">Yes</option></field>
+                <field name="spam_message" type="text" default="Your submission could not be accepted." label="Spam error" />
+                <field name="api_failure" type="list" default="allow" label="If API/server is unavailable"><option value="allow">Continue normal Joomla flow</option><option value="error">Show site service error</option></field>
+                <field name="site_error_message" type="text" default="The form service is temporarily unavailable. Please try again later." label="Site service error" />
+                <field name="integration_help" type="note" label="Integration help" description="Built in: Contacts, user registration, content comments and other front-end POST forms. Popular extensions are covered before dispatch: RSForm! Pro, Convert Forms, ChronoForms and custom components. Custom components may set task/form name in the request; LostSpam uses it as form_id. Subject fields are prefixed before the component sends mail. Never put keys or tokens in browser code." />
+            </fieldset>
+        </fields>
+    </config>
+</extension>
