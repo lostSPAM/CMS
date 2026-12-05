@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default><lostspam><general>
+        <enabled>1</enabled><connected>0</connected>
+        <review_action>subject</review_action><block_action>subject</block_action>
+        <review_prefix>[REVIEW]</review_prefix><block_prefix>[SPAM]</block_prefix>
+        <show_spam_error>0</show_spam_error><api_failure>allow</api_failure>
+        <spam_message>Your submission could not be accepted.</spam_message>
+        <site_error_message>The form service is temporarily unavailable. Please try again later.</site_error_message>
+    </general></lostspam></default>
+</config>
