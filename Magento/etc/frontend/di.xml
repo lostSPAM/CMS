@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Mail\Message">
+        <plugin name="lostspam_mail_subject" type="LostSpam\AntiSpam\Plugin\MailSubject" sortOrder="5" />
+    </type>
+</config>
