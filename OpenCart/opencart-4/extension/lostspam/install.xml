@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+  <name>LostSpam email subject prefix</name>
+  <code>lostspam_subject_prefix_oc4</code>
+  <version>1.0.0</version>
+  <author>LostSpam</author>
+  <link>https://lostspam.com</link>
+  <file path="system/library/mail.php|system/library/mail/mail.php">
+    <operation>
+      <search><![CDATA[$this->option['subject'] = $this->stripCrlf($subject);]]></search>
+      <add position="before"><![CDATA[
+        if (!empty($GLOBALS['lostspam_subject_prefix'])) {
+            $subject = trim($GLOBALS['lostspam_subject_prefix'] . ' ' . $subject);
+        }
+      ]]></add>
+    </operation>
+  </file>
+</modification>
