@@ -1,0 +1,13 @@
+api_key: ''
+access_token: ''
+refresh_token: ''
+device_id: ''
+connected: false
+review_action: subject
+block_action: subject
+review_prefix: '[REVIEW]'
+block_prefix: '[SPAM]'
+show_spam_error: false
+api_failure: allow
+spam_message: 'Your submission could not be accepted.'
+site_error_message: 'The form service is temporarily unavailable. Please try again later.'
